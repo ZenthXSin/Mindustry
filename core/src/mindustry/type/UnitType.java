@@ -243,7 +243,7 @@ public class UnitType extends UnlockableContent implements Senseable{
     bounded = true,
     /** if true, this unit is detected as naval - do NOT assign this manually! Initialized in init() */
     naval = false,
-    /** if false, RTS AI controlled units do not automatically attack things while moving. This is automatically assigned. */
+    /** if false, RTS AI controlled units do not automatically attack things while moving. */
     autoFindTarget = true,
     /** If false, 'under' blocks like conveyors are not targeted. */
     targetUnderBlocks = true,
@@ -952,11 +952,6 @@ public class UnitType extends UnlockableContent implements Senseable{
             lightRadius = Math.max(60f, hitSize * 2.3f);
         }
 
-        //if a status effects slows a unit when firing, don't shoot while moving.
-        if(autoFindTarget){
-            autoFindTarget = !weapons.contains(w -> w.shootStatus.speedMultiplier < 0.99f) || alwaysShootWhenMoving;
-        }
-
         if(flyingLayer < 0) flyingLayer = lowAltitude ? Layer.flyingUnitLow : Layer.flyingUnit;
         clipSize = Math.max(clipSize, lightRadius * 1.1f);
         singleTarget |= weapons.size <= 1 && !forceMultiTarget;
@@ -1436,6 +1431,7 @@ public class UnitType extends UnlockableContent implements Senseable{
             case armor -> armor;
             case range -> World.conv(maxRange);
             case size -> hitSize / tilesize;
+            case flying -> flying ? 1f : 0f;
             case itemCapacity -> itemCapacity;
             case speed -> speed * 60f / tilesize;
             case payloadCapacity -> sample instanceof Payloadc ? payloadCapacity / tilePayload : 0f;
